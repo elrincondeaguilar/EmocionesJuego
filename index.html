@@ -486,7 +486,7 @@
         pointer-events: auto;
         cursor: pointer;
         user-select: none;
-        filter: drop-shadow(0 6px 6px rgba(43,31,79,.18));
+        filter: drop-shadow(0 6px 6px rgba(43, 31, 79, 0.18));
       }
       #kitty-avatar .kitty-head {
         width: 82px;
@@ -496,10 +496,14 @@
         border-radius: 44% 44% 48% 48%;
         background: #f4a261;
         position: relative;
-        transition: transform .18s ease;
+        transition: transform 0.18s ease;
       }
-      #kitty-avatar:hover .kitty-head { transform: rotate(-3deg) translateY(-2px); }
-      #kitty-avatar.petted .kitty-head { animation: kitty-purr .45s ease-in-out 2; }
+      #kitty-avatar:hover .kitty-head {
+        transform: rotate(-3deg) translateY(-2px);
+      }
+      #kitty-avatar.petted .kitty-head {
+        animation: kitty-purr 0.45s ease-in-out 2;
+      }
       #kitty-avatar .ear {
         position: absolute;
         width: 28px;
@@ -509,8 +513,16 @@
         border: 4px solid #2b1f4f;
         z-index: -1;
       }
-      #kitty-avatar .ear.left { left: 2px; border-radius: 80% 10% 40% 20%; transform: rotate(-15deg); }
-      #kitty-avatar .ear.right { right: 2px; border-radius: 10% 80% 20% 40%; transform: rotate(15deg); }
+      #kitty-avatar .ear.left {
+        left: 2px;
+        border-radius: 80% 10% 40% 20%;
+        transform: rotate(-15deg);
+      }
+      #kitty-avatar .ear.right {
+        right: 2px;
+        border-radius: 10% 80% 20% 40%;
+        transform: rotate(15deg);
+      }
       #kitty-avatar .ear::after {
         content: "";
         position: absolute;
@@ -528,8 +540,12 @@
         background: #fff;
         overflow: hidden;
       }
-      #kitty-avatar .kitty-eye.left { left: 17px; }
-      #kitty-avatar .kitty-eye.right { right: 17px; }
+      #kitty-avatar .kitty-eye.left {
+        left: 17px;
+      }
+      #kitty-avatar .kitty-eye.right {
+        right: 17px;
+      }
       #kitty-avatar .kitty-eye::after {
         content: "";
         position: absolute;
@@ -539,11 +555,19 @@
         height: 10px;
         border-radius: 50%;
         background: #35512b;
-        transform: translate(-50%, -50%) translate(var(--pupil-x, 0px), var(--pupil-y, 0px));
-        transition: transform .08s linear;
+        transform: translate(-50%, -50%)
+          translate(var(--pupil-x, 0px), var(--pupil-y, 0px));
+        transition: transform 0.08s linear;
       }
-      #kitty-avatar.blink .kitty-eye { height: 3px; top: 33px; background: #2b1f4f; border: 0; }
-      #kitty-avatar.blink .kitty-eye::after { display: none; }
+      #kitty-avatar.blink .kitty-eye {
+        height: 3px;
+        top: 33px;
+        background: #2b1f4f;
+        border: 0;
+      }
+      #kitty-avatar.blink .kitty-eye::after {
+        display: none;
+      }
       #kitty-avatar .nose {
         position: absolute;
         left: 50%;
@@ -573,12 +597,28 @@
         background: #2b1f4f;
         content: "";
       }
-      #kitty-avatar .whiskers { left: -13px; top: 51px; }
-      #kitty-avatar .whiskers::before { top: -7px; transform: rotate(12deg); }
-      #kitty-avatar .whiskers::after { top: 7px; transform: rotate(-12deg); }
-      #kitty-avatar .whiskers.right { left: auto; right: -13px; }
-      #kitty-avatar .whiskers.right::before { transform: rotate(-12deg); }
-      #kitty-avatar .whiskers.right::after { transform: rotate(12deg); }
+      #kitty-avatar .whiskers {
+        left: -13px;
+        top: 51px;
+      }
+      #kitty-avatar .whiskers::before {
+        top: -7px;
+        transform: rotate(12deg);
+      }
+      #kitty-avatar .whiskers::after {
+        top: 7px;
+        transform: rotate(-12deg);
+      }
+      #kitty-avatar .whiskers.right {
+        left: auto;
+        right: -13px;
+      }
+      #kitty-avatar .whiskers.right::before {
+        transform: rotate(-12deg);
+      }
+      #kitty-avatar .whiskers.right::after {
+        transform: rotate(12deg);
+      }
       #kitty-avatar .kitty-name {
         width: max-content;
         margin: 5px auto 0;
@@ -606,8 +646,8 @@
         font-weight: 800;
         text-align: center;
         opacity: 0;
-        transform: translateY(6px) scale(.96);
-        transition: .2s ease;
+        transform: translateY(6px) scale(0.96);
+        transition: 0.2s ease;
         pointer-events: none;
       }
       #kitty-avatar.show-bubble .kitty-bubble {
@@ -615,8 +655,13 @@
         transform: translateY(0) scale(1);
       }
       @keyframes kitty-purr {
-        0%,100% { transform: translateY(0) rotate(0); }
-        50% { transform: translateY(-4px) rotate(3deg); }
+        0%,
+        100% {
+          transform: translateY(0) rotate(0);
+        }
+        50% {
+          transform: translateY(-4px) rotate(3deg);
+        }
       }
       @media (pointer: coarse) {
         #kitty-avatar {
@@ -630,21 +675,31 @@
           width: 68px;
           height: 62px;
         }
-        #kitty-avatar .kitty-eye.left { left: 11px; }
-        #kitty-avatar .kitty-eye.right { right: 11px; }
+        #kitty-avatar .kitty-eye.left {
+          left: 11px;
+        }
+        #kitty-avatar .kitty-eye.right {
+          right: 11px;
+        }
         #kitty-avatar .kitty-bubble {
           right: 74px;
           width: 128px;
         }
       }
       @media (pointer: coarse) {
-        #kitty-avatar { width: 88px; }
+        #kitty-avatar {
+          width: 88px;
+        }
       }
       /* ---------- fin de estilos ---------- */
     </style>
   </head>
   <body>
-    <div id="kitty-avatar" aria-label="Gatico interactivo" title="Haz clic para acariciar al gatico">
+    <div
+      id="kitty-avatar"
+      aria-label="Gatico interactivo"
+      title="Haz clic para acariciar al gatico"
+    >
       <div class="kitty-bubble">¡Miau! ¿Jugamos? 🐾</div>
       <div class="kitty-head">
         <span class="ear left"></span>
@@ -1241,28 +1296,30 @@
 
         /* ---------- puntaje ---------- */
         const T = {
-          two: true,
+          teamCount: 2,
           turn: 0,
           teams: [
             { n: "Equipo Sol", c: "#ffc928", p: 0 },
             { n: "Equipo Luna", c: "#5a4fc4", p: 0 },
+            { n: "Equipo Estrella", c: "#ef3b36", p: 0 },
           ],
         };
         function drawScore() {
           const el = document.getElementById("score");
-          const teams = T.two
-            ? T.teams
-            : [{ n: "Estrellas", c: "#ffc928", p: T.teams[0].p }];
+          const teams =
+            T.teamCount === 1
+              ? [{ n: "Estrellas", c: "#ffc928", p: T.teams[0].p }]
+              : T.teams.slice(0, T.teamCount);
           el.innerHTML =
             teams
               .map(
                 (t, i) =>
-                  `<div class="team ${T.two && i === T.turn ? "on" : ""}"><span class="dot" style="background:${t.c}"></span>${t.n} <b>${t.p}</b></div>`,
+                  `<div class="team ${T.teamCount > 1 && i === T.turn ? "on" : ""}"><span class="dot" style="background:${t.c}"></span>${t.n} <b>${t.p}</b></div>`,
               )
               .join("") +
-            `<button class="pill" id="modeT">${T.two ? "Jugar solo" : "2 equipos"}</button><button class="pill" id="reset">Reiniciar</button>`;
+            `<button class="pill" id="modeT">${T.teamCount === 1 ? "2 equipos" : T.teamCount === 2 ? "3 equipos" : "Jugar solo"}</button><button class="pill" id="reset">Reiniciar</button>`;
           document.getElementById("modeT").onclick = () => {
-            T.two = !T.two;
+            T.teamCount = T.teamCount === 3 ? 1 : T.teamCount + 1;
             T.turn = 0;
             drawScore();
           };
@@ -1273,18 +1330,18 @@
           };
         }
         function award(n) {
-          T.teams[T.two ? T.turn : 0].p += n;
+          T.teams[T.teamCount > 1 ? T.turn : 0].p += n;
           drawScore();
           if (n > 0) confetti();
         }
         function nextTurn() {
-          if (T.two) {
-            T.turn = 1 - T.turn;
+          if (T.teamCount > 1) {
+            T.turn = (T.turn + 1) % T.teamCount;
             drawScore();
           }
         }
         const turnTxt = () =>
-          T.two ? `Turno de <b>${T.teams[T.turn].n}</b>. ` : "";
+          T.teamCount > 1 ? `Turno de <b>${T.teams[T.turn].n}</b>. ` : "";
 
         function confetti() {
           const box = document.createElement("div");
@@ -1581,10 +1638,14 @@
         window.addEventListener("pointermove", (event) => {
           seguirPunto(event.clientX, event.clientY);
         });
-        window.addEventListener("touchmove", (event) => {
-          const touch = event.touches[0];
-          if (touch) seguirPunto(touch.clientX, touch.clientY);
-        }, { passive: true });
+        window.addEventListener(
+          "touchmove",
+          (event) => {
+            const touch = event.touches[0];
+            if (touch) seguirPunto(touch.clientX, touch.clientY);
+          },
+          { passive: true },
+        );
         function kittyBlink() {
           kitty.classList.add("blink");
           setTimeout(() => kitty.classList.remove("blink"), 180);
@@ -1594,14 +1655,21 @@
         let lastTouchTime = 0;
         function activarMichi() {
           kitty.classList.add("petted", "show-bubble");
-          setTimeout(() => kitty.classList.remove("petted", "show-bubble"), 1600);
+          setTimeout(
+            () => kitty.classList.remove("petted", "show-bubble"),
+            1600,
+          );
         }
         kitty.onclick = activarMichi;
-        kitty.addEventListener("touchstart", () => {
-          const now = Date.now();
-          if (now - lastTouchTime < 400) activarMichi();
-          lastTouchTime = now;
-        }, { passive: true });
+        kitty.addEventListener(
+          "touchstart",
+          () => {
+            const now = Date.now();
+            if (now - lastTouchTime < 400) activarMichi();
+            lastTouchTime = now;
+          },
+          { passive: true },
+        );
 
         /* ---------- navegación ---------- */
         const MODES = { pistas, situ, ruleta, tarjetas };
