@@ -1,0 +1,1624 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Juego de las emociones</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@500;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* VOICE: juguetón, tierno, claro para niños de primaria
+   IDEA: una caja de juguetes con pompones de colores; los peluches reales son las fichas
+   PICTURE: pompones peludos originales (uno por emoción) y una ruleta grande
+   COLOUR and TYPE: fondo de papel limón suave, lila profundo como tinta, cada emoción con su color; Baloo 2 + Nunito
+   LAYOUT: barra de puntaje, pestañas de juego, tablero central; en móvil todo en una columna */
+      :root {
+        color-scheme: light dark;
+        --bg: light-dark(#fff8e6, #1d1633);
+        --card: light-dark(#ffffff, #2a2147);
+        --ink: light-dark(#2b1f4f, #f4efff);
+        --soft: light-dark(#6b5d8f, #bfb3e3);
+        --line: light-dark(#efe4c8, #3b3061);
+        --brand: light-dark(#6a3fd1, #b79cff);
+        --ok: #1f9d6b;
+        --bad: #e0504a;
+      }
+      :root[data-theme="light"] {
+        color-scheme: light;
+      }
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          16px/1.5 Nunito,
+          system-ui,
+          sans-serif;
+        overflow-x: clip;
+      }
+      h1,
+      h2,
+      h3,
+      .big {
+        font-family: "Baloo 2", Nunito, sans-serif;
+        line-height: 1.05;
+        margin: 0;
+        text-wrap: balance;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+        border: 0;
+        background: none;
+      }
+      button:focus-visible {
+        outline: 3px solid var(--brand);
+        outline-offset: 3px;
+      }
+      .wrap {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 16px max(4vw, 14px) 48px;
+      }
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px 20px;
+        justify-content: space-between;
+      }
+      h1 {
+        font-size: clamp(30px, 6vw, 46px);
+        font-weight: 800;
+        color: var(--brand);
+      }
+      .sub {
+        color: var(--soft);
+        margin: 4px 0 0;
+        font-weight: 700;
+      }
+      .score {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .team {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--card);
+        border: 2px solid var(--line);
+        border-radius: 999px;
+        padding: 6px 14px 6px 8px;
+        font-weight: 800;
+        min-height: 44px;
+      }
+      .team.on {
+        border-color: var(--brand);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 25%, transparent);
+      }
+      .team b {
+        font-family: "Baloo 2";
+        font-size: 22px;
+      }
+      .dot {
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+      }
+      .pill {
+        min-height: 44px;
+        padding: 8px 14px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 2px solid var(--line);
+        font-weight: 800;
+        font-size: 14px;
+      }
+      nav {
+        display: flex;
+        gap: 8px;
+        overflow-x: auto;
+        margin: 18px 0 14px;
+        padding-bottom: 4px;
+      }
+      nav button {
+        flex: none;
+        min-height: 48px;
+        padding: 8px 18px;
+        border-radius: 16px;
+        background: var(--card);
+        border: 2px solid var(--line);
+        font-weight: 800;
+        font-size: 16px;
+      }
+      nav button[aria-selected="true"] {
+        background: var(--brand);
+        color: light-dark(#fff, #1d1633);
+        border-color: var(--brand);
+      }
+      .board {
+        background: var(--card);
+        border: 2px solid var(--line);
+        border-radius: 28px;
+        padding: clamp(16px, 3vw, 32px);
+        box-shadow: 0 10px 0 var(--line);
+      }
+      .how {
+        color: var(--soft);
+        font-weight: 700;
+        margin: 0 0 14px;
+        font-size: 15px;
+      }
+      .clue {
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+        background: light-dark(#f6f1ff, #342a58);
+        border-radius: 18px;
+        padding: 14px 16px;
+        margin: 10px 0;
+        font-size: clamp(18px, 2.6vw, 22px);
+        font-weight: 700;
+        animation: pop 0.35s ease;
+      }
+      .clue i {
+        font-style: normal;
+        flex: none;
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background: var(--brand);
+        color: light-dark(#fff, #1d1633);
+        display: grid;
+        place-items: center;
+        font-family: "Baloo 2";
+        font-size: 18px;
+      }
+      .clue small {
+        display: block;
+        font-size: 13px;
+        color: var(--soft);
+        text-transform: none;
+      }
+      .situ {
+        font-family: "Baloo 2";
+        font-size: clamp(24px, 4vw, 36px);
+        font-weight: 700;
+        margin: 6px 0 16px;
+        animation: pop 0.35s ease;
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        margin: 14px 0;
+      }
+      .btn {
+        min-height: 48px;
+        padding: 10px 20px;
+        border-radius: 16px;
+        font-weight: 800;
+        background: var(--brand);
+        color: light-dark(#fff, #1d1633);
+        box-shadow: 0 4px 0 light-dark(#4a2a99, #7c62c9);
+      }
+      .btn:active {
+        transform: translateY(3px);
+        box-shadow: 0 1px 0 light-dark(#4a2a99, #7c62c9);
+      }
+      .btn.alt {
+        background: var(--card);
+        color: var(--ink);
+        border: 2px solid var(--line);
+        box-shadow: 0 4px 0 var(--line);
+      }
+      .btn[disabled] {
+        opacity: 0.45;
+        cursor: default;
+      }
+      .icon {
+        width: 22px;
+        height: 22px;
+        vertical-align: -5px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 10px;
+        margin-top: 12px;
+      }
+      @media (max-width: 640px) {
+        .grid {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+      .pom {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+        padding: 8px 4px 10px;
+        border-radius: 20px;
+        border: 2px solid transparent;
+        background: light-dark(#fffdf6, #241c3f);
+        min-height: 44px;
+        transition: transform 0.15s;
+      }
+      .pom:hover {
+        transform: translateY(-3px);
+      }
+      .pom svg {
+        width: min(82px, 100%);
+        height: auto;
+      }
+      .pom span {
+        font-weight: 800;
+        font-size: 14px;
+      }
+      .pom.good {
+        border-color: var(--ok);
+        background: color-mix(in srgb, var(--ok) 14%, var(--card));
+      }
+      .pom.bad {
+        border-color: var(--bad);
+        opacity: 0.5;
+      }
+      .result {
+        border-radius: 22px;
+        padding: 18px;
+        margin-top: 14px;
+        display: grid;
+        grid-template-columns: 110px minmax(0, 1fr);
+        gap: 16px;
+        align-items: center;
+        animation: pop 0.4s ease;
+      }
+      @media (max-width: 520px) {
+        .result {
+          grid-template-columns: 1fr;
+          text-align: center;
+        }
+        .result svg {
+          margin: auto;
+        }
+      }
+      .result h3 {
+        font-size: 30px;
+      }
+      .result p {
+        margin: 6px 0;
+      }
+      .quote {
+        font-family: "Baloo 2";
+        font-size: 20px;
+        font-weight: 700;
+      }
+      .msg {
+        font-weight: 800;
+        font-size: 18px;
+        margin-top: 10px;
+        min-height: 1.5em;
+      }
+      .wheelbox {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 24px;
+        align-items: center;
+      }
+      @media (max-width: 760px) {
+        .wheelbox {
+          grid-template-columns: 1fr;
+        }
+      }
+      .wheel {
+        position: relative;
+        width: min(420px, 100%);
+        aspect-ratio: 1;
+        margin: auto;
+      }
+      .wheel svg.w {
+        width: 100%;
+        height: 100%;
+        transform-origin: 50% 50%;
+        transition: transform 1.8s cubic-bezier(0.22, 1, 0.36, 1);
+        will-change: transform;
+      }
+      .pin {
+        position: absolute;
+        left: 50%;
+        top: -6px;
+        transform: translateX(-50%);
+        width: 34px;
+        height: 44px;
+        z-index: 2;
+      }
+      .hub {
+        position: absolute;
+        inset: 39%;
+        border-radius: 50%;
+        background: var(--card);
+        border: 4px solid var(--brand);
+        display: grid;
+        place-items: center;
+        font-family: "Baloo 2";
+        font-weight: 800;
+        font-size: clamp(16px, 3vw, 22px);
+        color: var(--brand);
+        box-shadow: 0 4px 0 var(--line);
+      }
+      .reto {
+        border-radius: 22px;
+        padding: 18px;
+        background: light-dark(#f6f1ff, #342a58);
+      }
+      .reto .tag {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 999px;
+        font-weight: 800;
+        font-size: 14px;
+        color: #fff;
+      }
+      .reto h3 {
+        font-size: clamp(24px, 3.4vw, 32px);
+        margin: 10px 0 8px;
+      }
+      .reto p {
+        font-size: 18px;
+        font-weight: 700;
+        margin: 0;
+      }
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 10px;
+      }
+      @media (max-width: 640px) {
+        .cards {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+      .ficha {
+        margin-top: 18px;
+        border-radius: 24px;
+        padding: clamp(16px, 3vw, 28px);
+        animation: pop 0.35s ease;
+      }
+      .ficha header {
+        justify-content: flex-start;
+        gap: 14px;
+      }
+      .ficha h2 {
+        font-size: clamp(34px, 6vw, 50px);
+      }
+      .secs {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        margin-top: 14px;
+      }
+      @media (max-width: 640px) {
+        .secs {
+          grid-template-columns: 1fr;
+        }
+      }
+      .sec {
+        background: var(--card);
+        border-radius: 18px;
+        padding: 14px 16px;
+      }
+      .sec h4 {
+        margin: 0 0 6px;
+        font-family: "Baloo 2";
+        font-size: 19px;
+      }
+      .sec ul,
+      .sec ol {
+        margin: 0;
+        padding-left: 20px;
+      }
+      .sec.full {
+        grid-column: 1/-1;
+      }
+      .foot {
+        color: var(--soft);
+        font-size: 13px;
+        margin-top: 22px;
+        text-align: center;
+      }
+      .confetti {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 9;
+        overflow: hidden;
+      }
+      .confetti i {
+        position: absolute;
+        top: -20px;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        animation: fall 1.6s ease-in forwards;
+      }
+      @keyframes fall {
+        to {
+          transform: translateY(105vh) rotate(540deg);
+        }
+      }
+      @keyframes pop {
+        from {
+          transform: scale(0.94);
+          opacity: 0;
+        }
+        to {
+          transform: none;
+          opacity: 1;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+      #kitty-avatar {
+        position: fixed;
+        right: 20px;
+        top: 18px;
+        z-index: 100;
+        width: 104px;
+        height: 118px;
+        pointer-events: auto;
+        cursor: pointer;
+        user-select: none;
+        filter: drop-shadow(0 6px 6px rgba(43,31,79,.18));
+      }
+      #kitty-avatar .kitty-head {
+        width: 82px;
+        height: 72px;
+        margin: 0 auto;
+        border: 4px solid #2b1f4f;
+        border-radius: 44% 44% 48% 48%;
+        background: #f4a261;
+        position: relative;
+        transition: transform .18s ease;
+      }
+      #kitty-avatar:hover .kitty-head { transform: rotate(-3deg) translateY(-2px); }
+      #kitty-avatar.petted .kitty-head { animation: kitty-purr .45s ease-in-out 2; }
+      #kitty-avatar .ear {
+        position: absolute;
+        width: 28px;
+        height: 30px;
+        top: -19px;
+        background: #f4a261;
+        border: 4px solid #2b1f4f;
+        z-index: -1;
+      }
+      #kitty-avatar .ear.left { left: 2px; border-radius: 80% 10% 40% 20%; transform: rotate(-15deg); }
+      #kitty-avatar .ear.right { right: 2px; border-radius: 10% 80% 20% 40%; transform: rotate(15deg); }
+      #kitty-avatar .ear::after {
+        content: "";
+        position: absolute;
+        inset: 7px 7px 5px;
+        background: #ffd0c2;
+        border-radius: inherit;
+      }
+      #kitty-avatar .kitty-eye {
+        position: absolute;
+        top: 25px;
+        width: 16px;
+        height: 18px;
+        border: 3px solid #2b1f4f;
+        border-radius: 50%;
+        background: #fff;
+        overflow: hidden;
+      }
+      #kitty-avatar .kitty-eye.left { left: 17px; }
+      #kitty-avatar .kitty-eye.right { right: 17px; }
+      #kitty-avatar .kitty-eye::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 7px;
+        height: 10px;
+        border-radius: 50%;
+        background: #35512b;
+        transform: translate(-50%, -50%) translate(var(--pupil-x, 0px), var(--pupil-y, 0px));
+        transition: transform .08s linear;
+      }
+      #kitty-avatar.blink .kitty-eye { height: 3px; top: 33px; background: #2b1f4f; border: 0; }
+      #kitty-avatar.blink .kitty-eye::after { display: none; }
+      #kitty-avatar .nose {
+        position: absolute;
+        left: 50%;
+        top: 47px;
+        width: 10px;
+        height: 8px;
+        border-radius: 50% 50% 60% 60%;
+        background: #b44f68;
+        transform: translateX(-50%);
+      }
+      #kitty-avatar .mouth {
+        position: absolute;
+        left: 50%;
+        top: 55px;
+        width: 20px;
+        height: 8px;
+        border-bottom: 3px solid #2b1f4f;
+        border-radius: 50%;
+        transform: translateX(-50%);
+      }
+      #kitty-avatar .whiskers,
+      #kitty-avatar .whiskers::before,
+      #kitty-avatar .whiskers::after {
+        position: absolute;
+        width: 22px;
+        height: 2px;
+        background: #2b1f4f;
+        content: "";
+      }
+      #kitty-avatar .whiskers { left: -13px; top: 51px; }
+      #kitty-avatar .whiskers::before { top: -7px; transform: rotate(12deg); }
+      #kitty-avatar .whiskers::after { top: 7px; transform: rotate(-12deg); }
+      #kitty-avatar .whiskers.right { left: auto; right: -13px; }
+      #kitty-avatar .whiskers.right::before { transform: rotate(-12deg); }
+      #kitty-avatar .whiskers.right::after { transform: rotate(12deg); }
+      #kitty-avatar .kitty-name {
+        width: max-content;
+        margin: 5px auto 0;
+        padding: 3px 10px;
+        border: 2px solid #2b1f4f;
+        border-radius: 999px;
+        background: #fff;
+        color: #2b1f4f;
+        font-family: "Baloo 2", Nunito, sans-serif;
+        font-size: 13px;
+        font-weight: 800;
+        line-height: 1;
+      }
+      #kitty-avatar .kitty-bubble {
+        position: absolute;
+        right: 82px;
+        top: 8px;
+        width: 145px;
+        padding: 8px 10px;
+        border: 2px solid #2b1f4f;
+        border-radius: 14px;
+        background: #fff;
+        color: #2b1f4f;
+        font-size: 13px;
+        font-weight: 800;
+        text-align: center;
+        opacity: 0;
+        transform: translateY(6px) scale(.96);
+        transition: .2s ease;
+        pointer-events: none;
+      }
+      #kitty-avatar.show-bubble .kitty-bubble {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+      @keyframes kitty-purr {
+        0%,100% { transform: translateY(0) rotate(0); }
+        50% { transform: translateY(-4px) rotate(3deg); }
+      }
+      @media (pointer: coarse) {
+        #kitty-avatar {
+          right: 10px;
+          top: 10px;
+          width: 88px;
+          height: 106px;
+          touch-action: manipulation;
+        }
+        #kitty-avatar .kitty-head {
+          width: 68px;
+          height: 62px;
+        }
+        #kitty-avatar .kitty-eye.left { left: 11px; }
+        #kitty-avatar .kitty-eye.right { right: 11px; }
+        #kitty-avatar .kitty-bubble {
+          right: 74px;
+          width: 128px;
+        }
+      }
+      @media (pointer: coarse) {
+        #kitty-avatar { width: 88px; }
+      }
+      /* ---------- fin de estilos ---------- */
+    </style>
+  </head>
+  <body>
+    <div id="kitty-avatar" aria-label="Gatico interactivo" title="Haz clic para acariciar al gatico">
+      <div class="kitty-bubble">¡Miau! ¿Jugamos? 🐾</div>
+      <div class="kitty-head">
+        <span class="ear left"></span>
+        <span class="ear right"></span>
+        <span class="kitty-eye left"></span>
+        <span class="kitty-eye right"></span>
+        <span class="nose"></span>
+        <span class="mouth"></span>
+        <span class="whiskers"></span>
+        <span class="whiskers right"></span>
+      </div>
+      <div class="kitty-name">Michi</div>
+    </div>
+    <div class="wrap">
+      <header>
+        <div>
+          <h1>Juego de las emociones</h1>
+          <p class="sub">Escucha, piensa… ¡y levanta el peluche correcto!</p>
+        </div>
+        <div class="score" id="score"></div>
+      </header>
+
+      <nav role="tablist" id="tabs">
+        <button role="tab" data-m="pistas" aria-selected="true">
+          Adivina el peluche
+        </button>
+        <button role="tab" data-m="situ" aria-selected="false">
+          ¿Qué sentirías?
+        </button>
+        <button role="tab" data-m="ruleta" aria-selected="false">
+          Ruleta de retos
+        </button>
+        <button role="tab" data-m="tarjetas" aria-selected="false">
+          Tarjetas
+        </button>
+      </nav>
+
+      <main class="board" id="board"></main>
+    </div>
+
+    <script>
+      {
+        const E = [
+          {
+            id: "alegria",
+            n: "Alegría",
+            c: "#ffc928",
+            d: "#b88700",
+            que: "Aparece cuando vivimos algo agradable, nos sentimos queridos, logramos algo o compartimos momentos bonitos.",
+            cuerpo: [
+              "Sonrío o río",
+              "Siento energía y ganas de moverme",
+              "Mi cuerpo se siente ligero",
+              "Quiero abrazar, jugar o celebrar",
+            ],
+            mente: [
+              "Pienso en cosas bonitas",
+              "Tengo ganas de compartir",
+              "Me siento agradecido(a)",
+              "Disfruto el momento",
+            ],
+            transitar: [
+              "La reconozco: me doy cuenta de que me siento feliz",
+              "La expreso: sonrío, agradezco o la comparto",
+              "La disfruto con calma: respiro y vivo el momento",
+              "La contagio de forma positiva: trato bien a los demás",
+            ],
+            hacer: [
+              "Dar gracias",
+              "Compartir con alguien",
+              "Dibujar lo que me hizo feliz",
+              "Guardar el recuerdo en mi corazón",
+            ],
+            act: [
+              "El frasco de la alegría",
+              "Escribe o dibuja 3 cosas que te hicieron feliz hoy, guárdalas en un frasco y léelas cuando quieras recordar momentos bonitos.",
+            ],
+            frase:
+              "Está bien sentir alegría. Puedo disfrutarla, compartirla y agradecerla.",
+          },
+          {
+            id: "tristeza",
+            n: "Tristeza",
+            c: "#4f8ff0",
+            d: "#1f5cb8",
+            que: "Aparece cuando perdemos algo, extrañamos a alguien, algo no sale como esperábamos o vivimos una situación difícil.",
+            cuerpo: [
+              "Siento ganas de llorar",
+              "Mi cuerpo se siente pesado o sin energía",
+              "A veces quiero estar callado(a)",
+              "Puedo sentir un nudo en la garganta o en el pecho",
+            ],
+            mente: [
+              "Pienso en lo que me duele o extraño",
+              "Tengo menos ganas de jugar o hablar",
+              "Quiero que me acompañen",
+              "Necesito tiempo y comprensión",
+            ],
+            transitar: [
+              "La reconozco: acepto que me siento triste",
+              "La expreso: puedo llorar, hablar o dibujar lo que siento",
+              "La acompaño con calma: respiro despacio y me doy tiempo",
+              "Busco apoyo: abrazo a alguien de confianza o pido ayuda",
+            ],
+            hacer: [
+              "Hablar con un adulto o alguien de confianza",
+              "Respirar profundo",
+              "Dibujar o escribir lo que siento",
+              "Descansar y tratarme con cariño",
+            ],
+            act: [
+              "El rincón de la calma",
+              "Busca un lugar tranquilo, abraza un cojín o peluche, respira 5 veces lentamente y nombra lo que estás sintiendo.",
+            ],
+            frase:
+              "Está bien sentir tristeza. Puedo escucharla, expresarla y dejar que poco a poco pase.",
+          },
+          {
+            id: "ira",
+            n: "Ira",
+            c: "#ef3b36",
+            d: "#a81612",
+            que: "Aparece cuando sentimos que algo es injusto, cuando algo no sale como esperamos, cuando nos lastiman o cuando invaden nuestros límites.",
+            cuerpo: [
+              "Siento calor en mi cuerpo",
+              "Aprieto los dientes o los puños",
+              "Mi corazón late más rápido",
+              "Tengo ganas de gritar o moverme fuerte",
+            ],
+            mente: [
+              "Pienso en lo que me molestó",
+              "Siento que quiero reaccionar rápido",
+              "Me cuesta escuchar o esperar",
+              "Necesito calmarme para pensar mejor",
+            ],
+            transitar: [
+              "La reconozco: noto que estoy muy molesto(a)",
+              "La pauso: me detengo antes de actuar",
+              "La calmo: respiro profundo, cuento o me alejo un momento",
+              "La expreso con respeto: digo lo que siento sin hacer daño",
+            ],
+            hacer: [
+              "Respirar profundo",
+              "Contar hasta 10",
+              "Tomar agua",
+              "Hablar con un adulto o alguien de confianza",
+            ],
+            act: [
+              "El semáforo de la calma",
+              "Imagina un semáforo. En rojo: me detengo. En amarillo: respiro y pienso. En verde: hablo con calma y busco una solución.",
+            ],
+            frase:
+              "Está bien sentir ira. Puedo calmarme, expresarla con respeto y tomar buenas decisiones.",
+          },
+          {
+            id: "temor",
+            n: "Temor",
+            c: "#9a6be6",
+            d: "#6232b0",
+            que: "Aparece cuando sentimos que algo puede salir mal, cuando no sabemos qué va a pasar o cuando percibimos un posible peligro. Nos ayuda a cuidarnos.",
+            cuerpo: [
+              "Siento mariposas o un nudo en el estómago",
+              "Mi corazón late más rápido",
+              "Mi cuerpo se pone tenso o inquieto",
+              "A veces quiero esconderme o alejarme",
+            ],
+            mente: [
+              "Pienso en lo que podría pasar",
+              "Me preocupo o imagino riesgos",
+              "Quiero estar seguro(a)",
+              "Necesito calma y apoyo",
+            ],
+            transitar: [
+              "Lo reconozco: noto que siento miedo o preocupación",
+              "Respiro: hago una pausa y respiro lento",
+              "Me calmo: busco un lugar seguro o una persona de confianza",
+              "Lo enfrento con apoyo: doy un paso pequeño con valentía",
+            ],
+            hacer: [
+              "Respirar profundo",
+              "Contar hasta 10",
+              "Abrazar algo que me haga sentir seguro(a)",
+              "Hablar con un adulto o alguien de confianza",
+            ],
+            act: [
+              "Mi escudo valiente",
+              "Dibuja un escudo y pon dentro 3 cosas que te ayudan cuando sientes temor: una persona que te acompaña, una frase que te calma o un lugar seguro.",
+            ],
+            frase:
+              "Está bien sentir temor. Puedo respirar, buscar apoyo y avanzar paso a paso con valentía.",
+          },
+          {
+            id: "desagrado",
+            n: "Desagrado",
+            c: "#5cc46a",
+            d: "#2a8a37",
+            que: "Aparece cuando algo no me gusta, me incomoda, me parece desagradable o siento que no va conmigo.",
+            cuerpo: [
+              "Arrugo la nariz o frunzo el ceño",
+              "Siento tensión en la cara o el estómago",
+              "Quiero alejarme de eso",
+              "A veces digo: no me gusta",
+            ],
+            mente: [
+              "Pienso que algo me incomoda",
+              "Quiero poner un límite",
+              "Me doy cuenta de lo que no me agrada",
+              "Busco cuidar mi bienestar",
+            ],
+            transitar: [
+              "Lo reconozco: noto que algo no me gusta",
+              "Lo nombro: digo con calma cómo me siento",
+              "Respiro: me doy un momento para pensar",
+              "Pongo límites: me alejo o pido un cambio con respeto",
+            ],
+            hacer: [
+              "Decir: esto no me gusta",
+              "Hablar con respeto",
+              "Alejarme si algo me incomoda",
+              "Pedir ayuda a un adulto de confianza",
+            ],
+            act: [
+              "Semáforo del gusto",
+              "Dibuja tres círculos: en verde lo que sí te gusta, en amarillo lo que a veces te incomoda y en rojo lo que no te gusta. Compártelo con alguien de confianza.",
+            ],
+            frase:
+              "Está bien sentir desagrado. Puedo escucharlo, expresarlo con respeto y cuidar mis límites.",
+          },
+          {
+            id: "ansiedad",
+            n: "Ansiedad",
+            c: "#ff8a2a",
+            d: "#c25500",
+            que: "Aparece cuando sentimos mucha preocupación, anticipamos que algo puede salir mal o el cuerpo se pone en alerta aunque no haya un peligro inmediato.",
+            cuerpo: [
+              "Siento el corazón más rápido",
+              "Me cuesta respirar con calma",
+              "Siento mariposas o un nudo en el estómago",
+              "Mis manos pueden sudar o temblar",
+            ],
+            mente: [
+              "Pienso mucho en lo que podría pasar",
+              "Me preocupo o imagino problemas",
+              "Me cuesta concentrarme",
+              "Quiero tener todo bajo control",
+            ],
+            transitar: [
+              "La reconozco: noto que estoy preocupado(a) o en alerta",
+              "La pauso: me detengo y pongo mis pies en el suelo",
+              "La calmo: respiro lento, cuento y relajo mi cuerpo",
+              "Busco apoyo: hablo con alguien y voy paso a paso",
+            ],
+            hacer: [
+              "Respirar profundo",
+              "Contar hasta 10 lentamente",
+              "Tomar agua",
+              "Abrazar un objeto que me calme",
+              "Hablar con un adulto de confianza",
+            ],
+            act: [
+              "Anclaje 5-4-3-2-1",
+              "Nombra 5 cosas que ves, 4 que puedes tocar, 3 que oyes, 2 que hueles y 1 que saboreas. Así tu mente vuelve al presente.",
+            ],
+            frase:
+              "Está bien sentir ansiedad. Puedo respirar, pedir ayuda y volver poco a poco a la calma.",
+          },
+          {
+            id: "envidia",
+            n: "Envidia",
+            c: "#1fb5ad",
+            d: "#0b7a74",
+            que: "Aparece cuando deseamos algo que otra persona tiene, hace o logra. Nos ayuda a descubrir lo que valoramos y queremos aprender.",
+            cuerpo: [
+              "Siento tensión o incomodidad",
+              "A veces hago gestos de disgusto",
+              "Mi cuerpo puede sentirse inquieto",
+              "Puedo sentir un nudo en el pecho o el estómago",
+            ],
+            mente: [
+              "Pienso en lo que tiene la otra persona",
+              "Me comparo y siento que me falta algo",
+              "Puedo sentir molestia o tristeza",
+              "Necesito recordar lo valioso que yo también soy",
+            ],
+            transitar: [
+              "La reconozco: noto que estoy comparándome",
+              "La pauso: respiro y me doy un momento",
+              "La transformo: pienso qué admiro y qué puedo aprender",
+              "La expreso con calma: hablo de lo que siento sin hacer daño",
+            ],
+            hacer: [
+              "Respirar profundo",
+              "Decir algo bueno de mí",
+              "Pedir ayuda a un adulto de confianza",
+              "Convertir la comparación en una meta",
+            ],
+            act: [
+              "Mi semilla de crecimiento",
+              "Dibuja una semilla o maceta. Escribe 3 cosas que admiras en otras personas y al lado qué puedes hacer tú para aprender o crecer en eso.",
+            ],
+            frase:
+              "Está bien sentir envidia. Puedo reconocerla, aprender de ella y transformarla en inspiración para crecer.",
+          },
+          {
+            id: "verguenza",
+            n: "Vergüenza",
+            c: "#f06aa8",
+            d: "#b52a6c",
+            que: "Aparece cuando sentimos pena, timidez o incomodidad por algo que hicimos, dijimos o pensamos y que los demás pueden notar o juzgar.",
+            cuerpo: [
+              "Siento calor en la cara o me sonrojo",
+              "Quiero esconderme o mirar hacia abajo",
+              "Mi cuerpo se pone tenso o inquieto",
+              "A veces hablo bajito o me quedo callado(a)",
+            ],
+            mente: [
+              "Pienso que todos me están mirando",
+              "Me preocupa equivocarme o hacer el ridículo",
+              "Quiero pasar desapercibido(a)",
+              "Necesito sentirme seguro(a) y comprendido(a)",
+            ],
+            transitar: [
+              "La reconozco: noto que me siento apenado(a) o tímido(a)",
+              "La respiro: hago una pausa y respiro profundo",
+              "La acompaño con amabilidad: equivocarme es normal",
+              "La expreso con confianza: hablo con alguien o digo cómo me siento",
+            ],
+            hacer: [
+              "Respirar profundo",
+              "Hablar con un adulto o alguien de confianza",
+              "Recordar algo que hago bien",
+              "Darme tiempo y tratarme con cariño",
+            ],
+            act: [
+              "Mi capa de confianza",
+              'Dibuja una capa o sudadera y escribe dentro 3 frases que te ayuden, por ejemplo: "puedo intentarlo", "está bien equivocarme" y "soy valioso(a)".',
+            ],
+            frase:
+              "Está bien sentir vergüenza. Puedo respirar, hablar con calma y recordar que sigo siendo valioso(a).",
+          },
+          {
+            id: "aburrimiento",
+            n: "Aburrimiento",
+            c: "#5a4fc4",
+            d: "#342a91",
+            que: "Aparece cuando algo no nos interesa o no nos estimula. Es una señal de que necesitamos algo nuevo, desafiante o significativo.",
+            cuerpo: [
+              "Bostezos frecuentes",
+              "Cansancio o pesadez",
+              "Poca energía",
+              "Postura encorvada o relajada",
+            ],
+            mente: [
+              '"No tengo ganas de nada"',
+              '"Todo es aburrido"',
+              "Pensamientos lentos o repetitivos",
+              "Deseo de que el tiempo pase rápido",
+            ],
+            transitar: [
+              "Aceptar lo que siento sin juzgarme",
+              "Cambiar de actividad o ambiente",
+              "Buscar algo que me desafíe o me motive",
+              "Mover mi cuerpo, aunque sea un poco",
+            ],
+            hacer: [
+              "Pintar o dibujar",
+              "Leer un libro o revista",
+              "Escuchar música",
+              "Hacer un juego o rompecabezas",
+              "Salir a caminar",
+              "Aprender algo nuevo",
+            ],
+            act: [
+              "Algo nuevo",
+              "Elige ahora una actividad nueva: dibujar, armar algo, moverte o aprender algo que no sabías. ¡Pon una pequeña meta!",
+            ],
+            frase:
+              "El aburrimiento no es malo, ¡puede ser el inicio de algo nuevo!",
+          },
+          {
+            id: "nostalgia",
+            n: "Nostalgia",
+            c: "#c98a6a",
+            d: "#8a5236",
+            que: "Aparece cuando recordamos con cariño momentos, personas, lugares o etapas del pasado. Da ternura, añoranza o un poquito de tristeza.",
+            cuerpo: [
+              "Siento calma o quietud",
+              "A veces aparece un suspiro o un nudo suave en el pecho",
+              "Puedo querer abrazar algo o quedarme en silencio",
+              "Mi cuerpo puede sentirse sensible",
+            ],
+            mente: [
+              "Recuerdo personas, lugares o momentos especiales",
+              "Pienso en cosas que extraño",
+              "Me vienen imágenes, canciones u olores del pasado",
+              "Necesito comprender lo que siento y hablarlo con cariño",
+            ],
+            transitar: [
+              "La reconozco: noto que estoy recordando algo importante",
+              "La respiro: hago una pausa y siento mi emoción con calma",
+              "La abrazo: recuerdo con cariño sin hacerme daño",
+              "La comparto: hablo, escribo o agradezco ese recuerdo",
+            ],
+            hacer: [
+              "Respirar profundo",
+              "Mirar una foto o un objeto especial",
+              "Hablar con alguien de confianza",
+              "Escribir un recuerdo bonito",
+              "Escuchar una canción que me traiga calma",
+            ],
+            act: [
+              "Mi cajita de recuerdos bonitos",
+              "Dibuja o escribe 3 recuerdos que te hagan sonreír. Guárdalos en una cajita y cuenta por qué son importantes para ti.",
+            ],
+            frase:
+              "Está bien sentir nostalgia. Puedo recordar con amor, agradecer lo vivido y cuidar mi corazón.",
+          },
+        ];
+        const S = {
+          alegria: [
+            "Es tu cumpleaños y llegan tus amigos a jugar contigo.",
+            "Por fin lograste armar un rompecabezas difícil.",
+            "Tu abuela llega de visita y te da un abrazo gigante.",
+          ],
+          tristeza: [
+            "Tu mascota se perdió y no la encuentras.",
+            "Tu mejor amigo se va a vivir a otra ciudad.",
+            "Se rompió tu juguete favorito.",
+          ],
+          ira: [
+            "Alguien rompe a propósito el dibujo que hiciste.",
+            "Te regañan por algo que tú no hiciste.",
+            "Un compañero se cuela en la fila justo delante de ti.",
+          ],
+          temor: [
+            "Se va la luz en la noche y escuchas un ruido raro.",
+            "Un perro grande te ladra muy cerca.",
+            "Te separas de tu familia en el supermercado.",
+          ],
+          desagrado: [
+            "Te sirven una comida que huele muy raro.",
+            "Pisas algo pegajoso con los pies descalzos.",
+            "Alguien estornuda sin taparse justo a tu lado.",
+          ],
+          ansiedad: [
+            "Mañana presentas frente a todo el salón y no dejas de pensar en eso.",
+            "Esperas la nota de una prueba y no paras de imaginar que te fue mal.",
+            "Es tu primer día en un colegio nuevo y tu corazón no se calma.",
+          ],
+          envidia: [
+            "Tu primo estrena la bicicleta que tú querías.",
+            "Felicitan el dibujo de tu compañero y tú querías ese premio.",
+            "Tu amiga ya sabe nadar y tú todavía no.",
+          ],
+          verguenza: [
+            "Te tropiezas en el patio y todos se voltean a mirar.",
+            "Frente al salón se te olvida lo que ibas a decir.",
+            'Sin querer le dices "mamá" a la profe.',
+          ],
+          aburrimiento: [
+            "Llueve todo el día, no hay nada que hacer y el tiempo pasa lentísimo.",
+            "Llevas muchísimo rato esperando en la sala del médico.",
+            "Ya jugaste mil veces el mismo juego.",
+          ],
+          nostalgia: [
+            "Ves fotos de cuando eras bebé.",
+            "Escuchas la canción que te cantaba tu abuelo.",
+            "Pasas por el parque donde jugabas con un amigo que ya no vive cerca.",
+          ],
+        };
+        const byId = Object.fromEntries(E.map((e) => [e.id, e]));
+        const rnd = (a) => a[Math.floor(Math.random() * a.length)];
+        const shuffle = (a) => {
+          a = [...a];
+          for (let i = a.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [a[i], a[j]] = [a[j], a[i]];
+          }
+          return a;
+        };
+
+        /* ---------- pompón original ---------- */
+        function face(id) {
+          const k = "#2b1f4f";
+          const eye = (x, y) =>
+            `<circle cx="${x}" cy="${y}" r="5" fill="${k}"/><circle cx="${x + 1.6}" cy="${y - 1.8}" r="1.6" fill="#fff"/>`;
+          const br = (x1, y1, x2, y2) =>
+            `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${k}" stroke-width="3.5" stroke-linecap="round"/>`;
+          const m = (d) =>
+            `<path d="${d}" fill="none" stroke="${k}" stroke-width="3.5" stroke-linecap="round"/>`;
+          const blush =
+            '<ellipse cx="30" cy="62" rx="6" ry="3.5" fill="#ff6f91" opacity=".45"/><ellipse cx="70" cy="62" rx="6" ry="3.5" fill="#ff6f91" opacity=".45"/>';
+          switch (id) {
+            case "alegria":
+              return (
+                eye(38, 48) +
+                eye(62, 48) +
+                blush +
+                `<path d="M36 60Q50 76 64 60Z" fill="${k}"/><path d="M42 66Q50 71 58 66" fill="#ff7d8a"/>`
+              );
+            case "tristeza":
+              return (
+                eye(38, 50) +
+                eye(62, 50) +
+                br(31, 40, 42, 44) +
+                br(69, 40, 58, 44) +
+                m("M40 70Q50 61 60 70") +
+                '<path d="M64 56q-4 7 0 9q4-2 0-9z" fill="#bfe1ff"/>'
+              );
+            case "ira":
+              return (
+                eye(38, 52) +
+                eye(62, 52) +
+                br(29, 40, 44, 47) +
+                br(71, 40, 56, 47) +
+                `<rect x="38" y="63" width="24" height="9" rx="3" fill="#fff" stroke="${k}" stroke-width="3"/><path d="M44 63v9M50 63v9M56 63v9" stroke="${k}" stroke-width="2"/>`
+              );
+            case "temor":
+              return (
+                `<circle cx="38" cy="48" r="9" fill="#fff" stroke="${k}" stroke-width="2.5"/><circle cx="62" cy="48" r="9" fill="#fff" stroke="${k}" stroke-width="2.5"/><circle cx="38" cy="49" r="4" fill="${k}"/><circle cx="62" cy="49" r="4" fill="${k}"/>` +
+                m("M38 68q4-4 8 0t8 0t8 0")
+              );
+            case "desagrado":
+              return (
+                m("M32 48q6-4 12 0") +
+                eye(62, 49) +
+                br(55, 40, 68, 38) +
+                m("M40 68Q50 63 62 66") +
+                '<path d="M48 58q2 3 4 0" stroke="#2b1f4f" stroke-width="2" fill="none"/>'
+              );
+            case "ansiedad":
+              return (
+                `<circle cx="38" cy="47" r="8" fill="#fff" stroke="${k}" stroke-width="2.5"/><circle cx="62" cy="47" r="8" fill="#fff" stroke="${k}" stroke-width="2.5"/><circle cx="40" cy="46" r="3.5" fill="${k}"/><circle cx="60" cy="46" r="3.5" fill="${k}"/>` +
+                `<path d="M36 66q3-5 7 0t7 0t7 0t7 0" fill="none" stroke="${k}" stroke-width="3" stroke-linecap="round"/><path d="M74 36q-4 7 0 9q4-2 0-9z" fill="#bfe1ff"/>`
+              );
+            case "envidia":
+              return (
+                `<circle cx="38" cy="49" r="6" fill="#fff" stroke="${k}" stroke-width="2"/><circle cx="62" cy="49" r="6" fill="#fff" stroke="${k}" stroke-width="2"/><circle cx="42" cy="49" r="3.5" fill="${k}"/><circle cx="66" cy="49" r="3.5" fill="${k}"/>` +
+                br(31, 40, 44, 42) +
+                m("M42 68q8-4 16 0")
+              );
+            case "verguenza":
+              return (
+                m("M32 52q6 4 12 0") +
+                m("M56 52q6 4 12 0") +
+                '<ellipse cx="30" cy="62" rx="8" ry="5" fill="#ff3f7f" opacity=".55"/><ellipse cx="70" cy="62" rx="8" ry="5" fill="#ff3f7f" opacity=".55"/>' +
+                m("M45 68q5 3 10 0")
+              );
+            case "aburrimiento":
+              return (
+                `<path d="M31 49h14M55 49h14" stroke="${k}" stroke-width="3.5" stroke-linecap="round"/><path d="M33 49a5 5 0 0 0 10 0M57 49a5 5 0 0 0 10 0" fill="${k}"/>` +
+                m("M40 68h20")
+              );
+            case "nostalgia":
+              return (
+                m("M32 50q6-6 12 0") +
+                m("M56 50q6-6 12 0") +
+                blush +
+                m("M43 66q7 5 14 0")
+              );
+          }
+        }
+        function pom(e, size = 100) {
+          let fuzz = "";
+          for (let i = 0; i < 20; i++) {
+            const a = (i / 20) * Math.PI * 2;
+            fuzz += `<circle cx="${(50 + 38 * Math.cos(a)).toFixed(1)}" cy="${(54 + 36 * Math.sin(a)).toFixed(1)}" r="8"/>`;
+          }
+          return `<svg viewBox="0 0 100 104" width="${size}" height="${size * 1.04}" aria-hidden="true">
+  <ellipse cx="50" cy="98" rx="30" ry="5" fill="#000" opacity=".12"/>
+  <g fill="${e.d}">${fuzz}</g><g fill="${e.c}" transform="translate(0 -2)">${fuzz}</g>
+  <ellipse cx="50" cy="52" rx="38" ry="36" fill="${e.c}"/>
+  <ellipse cx="38" cy="30" rx="14" ry="7" fill="#fff" opacity=".35"/>
+  <ellipse cx="34" cy="92" rx="9" ry="6" fill="${e.d}"/><ellipse cx="66" cy="92" rx="9" ry="6" fill="${e.d}"/>
+  <g>${face(e.id)}</g></svg>`;
+        }
+
+        /* ---------- voz ---------- */
+        function say(t) {
+          try {
+            const s = window.speechSynthesis;
+            if (!s) return;
+            s.cancel();
+            const u = new SpeechSynthesisUtterance(t);
+            u.lang = "es-CO";
+            u.rate = 0.92;
+            const v = s.getVoices().find((v) => /^es/i.test(v.lang));
+            if (v) u.voice = v;
+            s.speak(u);
+          } catch (e) {}
+        }
+        const spk =
+          '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
+
+        /* ---------- puntaje ---------- */
+        const T = {
+          two: true,
+          turn: 0,
+          teams: [
+            { n: "Equipo Sol", c: "#ffc928", p: 0 },
+            { n: "Equipo Luna", c: "#5a4fc4", p: 0 },
+          ],
+        };
+        function drawScore() {
+          const el = document.getElementById("score");
+          const teams = T.two
+            ? T.teams
+            : [{ n: "Estrellas", c: "#ffc928", p: T.teams[0].p }];
+          el.innerHTML =
+            teams
+              .map(
+                (t, i) =>
+                  `<div class="team ${T.two && i === T.turn ? "on" : ""}"><span class="dot" style="background:${t.c}"></span>${t.n} <b>${t.p}</b></div>`,
+              )
+              .join("") +
+            `<button class="pill" id="modeT">${T.two ? "Jugar solo" : "2 equipos"}</button><button class="pill" id="reset">Reiniciar</button>`;
+          document.getElementById("modeT").onclick = () => {
+            T.two = !T.two;
+            T.turn = 0;
+            drawScore();
+          };
+          document.getElementById("reset").onclick = () => {
+            T.teams.forEach((t) => (t.p = 0));
+            T.turn = 0;
+            drawScore();
+          };
+        }
+        function award(n) {
+          T.teams[T.two ? T.turn : 0].p += n;
+          drawScore();
+          if (n > 0) confetti();
+        }
+        function nextTurn() {
+          if (T.two) {
+            T.turn = 1 - T.turn;
+            drawScore();
+          }
+        }
+        const turnTxt = () =>
+          T.two ? `Turno de <b>${T.teams[T.turn].n}</b>. ` : "";
+
+        function confetti() {
+          const box = document.createElement("div");
+          box.className = "confetti";
+          box.innerHTML = Array.from({ length: 40 }, () => {
+            const e = rnd(E);
+            return `<i style="left:${Math.random() * 100}%;background:${e.c};animation-delay:${Math.random() * 0.5}s"></i>`;
+          }).join("");
+          document.body.appendChild(box);
+          setTimeout(() => box.remove(), 2300);
+        }
+
+        const board = document.getElementById("board");
+        const pomGrid = (sel) =>
+          `<div class="grid">${E.map((e) => `<button class="pom" data-id="${e.id}" aria-label="${e.n}">${pom(e, 82)}<span>${e.n}</span></button>`).join("")}</div>`;
+        const resultBox = (e, extra = "") =>
+          `<div class="result" style="background:color-mix(in srgb,${e.c} 22%,var(--card))">${pom(e, 110)}<div><h3 style="color:${e.d}">${e.n}</h3>${extra}<p class="quote">“${e.frase}”</p></div></div>`;
+
+        /* ---------- Modo 1: pistas ---------- */
+        let P = null;
+        function pistas() {
+          const e = rnd(E);
+          const nm = new RegExp(e.n, "gi");
+          const clues = shuffle([
+            ...e.cuerpo.slice(0, 3).map((t) => ["En mi cuerpo", t]),
+            ...e.mente.slice(0, 3).map((t) => ["En mi mente", t]),
+          ]).slice(0, 4);
+          clues.push(["Qué es", e.que.replace(nm, "esta emoción")]);
+          P = { e, clues, shown: 1, done: false, miss: 0 };
+          board.innerHTML = `<p class="how">${turnTxt()}Lee la pista en voz alta. Los niños buscan el peluche y lo levantan. Luego toca la emoción que eligieron. Menos pistas = más puntos.</p>
+  <div id="clues"></div>
+  <div class="row"><button class="btn" id="more">Otra pista</button><button class="btn alt" id="read">${spk} Leer pista</button><span class="msg" id="msg"></span></div>
+  ${pomGrid()}<div id="res"></div>`;
+          drawClues();
+          document.getElementById("more").onclick = () => {
+            if (P.shown < P.clues.length) {
+              P.shown++;
+              drawClues();
+              readLast();
+            }
+          };
+          document.getElementById("read").onclick = readLast;
+          board
+            .querySelectorAll(".pom")
+            .forEach((b) => (b.onclick = () => guessP(b)));
+        }
+        function drawClues() {
+          document.getElementById("clues").innerHTML = P.clues
+            .slice(0, P.shown)
+            .map(
+              (c, i) =>
+                `<div class="clue"><i>${i + 1}</i><div><small>${c[0]}</small>${c[1]}</div></div>`,
+            )
+            .join("");
+          const m = document.getElementById("more");
+          m.disabled = P.shown >= P.clues.length || P.done;
+          m.textContent =
+            P.shown >= P.clues.length
+              ? "No hay más pistas"
+              : `Otra pista (${P.clues.length - P.shown})`;
+        }
+        function readLast() {
+          const c = P.clues[P.shown - 1];
+          say(c[1]);
+        }
+        function guessP(b) {
+          if (P.done) return;
+          const id = b.dataset.id;
+          const msg = document.getElementById("msg");
+          if (id === P.e.id) {
+            P.done = true;
+            b.classList.add("good");
+            const pts = Math.max(1, 5 - P.shown - P.miss);
+            award(pts);
+            msg.innerHTML = `¡Sí! +${pts} ${pts > 1 ? "estrellas" : "estrella"}`;
+            document.getElementById("res").innerHTML =
+              resultBox(
+                P.e,
+                `<p><b>Qué puedo hacer:</b> ${P.e.hacer.join(" · ")}</p>`,
+              ) +
+              `<div class="row"><button class="btn" id="nx">Siguiente ronda</button></div>`;
+            say(`¡Era ${P.e.n}! ${P.e.frase}`);
+            document.getElementById("nx").onclick = () => {
+              nextTurn();
+              pistas();
+            };
+            document.getElementById("more").disabled = true;
+          } else {
+            b.classList.add("bad");
+            P.miss++;
+            msg.textContent = "Mmm, ese no. ¡Escucha otra pista!";
+            if (P.shown < P.clues.length) {
+              P.shown++;
+              drawClues();
+            }
+          }
+        }
+
+        /* ---------- Modo 2: situaciones ---------- */
+        let Q = null;
+        function situ() {
+          const e = rnd(E);
+          const t = rnd(S[e.id]);
+          Q = { e, t, miss: 0, done: false };
+          board.innerHTML = `<p class="how">${turnTxt()}Lee la situación. Cada quien levanta el peluche de lo que sentiría y explica por qué. Después toquen la emoción.</p>
+  <p class="situ">${t}</p>
+  <div class="row"><button class="btn alt" id="read">${spk} Leer</button><button class="btn alt" id="skip">Cambiar situación</button><span class="msg" id="msg"></span></div>
+  ${pomGrid()}<div id="res"></div>`;
+          document.getElementById("read").onclick = () => say(t);
+          document.getElementById("skip").onclick = situ;
+          board
+            .querySelectorAll(".pom")
+            .forEach((b) => (b.onclick = () => guessS(b)));
+        }
+        function guessS(b) {
+          if (Q.done) return;
+          const msg = document.getElementById("msg");
+          if (b.dataset.id === Q.e.id || Q.miss >= 2) {
+            Q.done = true;
+            const ok = b.dataset.id === Q.e.id;
+            board
+              .querySelector(`.pom[data-id="${Q.e.id}"]`)
+              .classList.add("good");
+            const pts = ok ? (Q.miss ? 1 : 2) : 0;
+            if (pts) award(pts);
+            msg.textContent = ok
+              ? `¡Muy bien! +${pts}`
+              : "¡Casi! Esta era la emoción más probable.";
+            document.getElementById("res").innerHTML =
+              resultBox(
+                Q.e,
+                `<p><b>¿Cómo la transito?</b> ${Q.e.transitar[1]}.</p><p><b>Puedo:</b> ${Q.e.hacer.slice(0, 3).join(" · ")}</p>`,
+              ) +
+              `<div class="row"><button class="btn" id="nx">Otra situación</button></div><p class="how">Pregunta extra: ¿alguien sintió otra emoción? Las dos pueden estar bien si lo explican.</p>`;
+            document.getElementById("nx").onclick = () => {
+              nextTurn();
+              situ();
+            };
+          } else {
+            b.classList.add("bad");
+            Q.miss++;
+            msg.textContent =
+              "Puede ser… pero hay una que encaja mejor. ¡Intenta otra vez!";
+          }
+        }
+
+        /* ---------- Modo 3: ruleta ---------- */
+        let rot = 0,
+          spinning = false;
+        const RETOS = [
+          [
+            "Imita",
+            "#ef3b36",
+            (e) =>
+              `Pon la cara de ${e.n} con tu peluche al lado. ¡Los demás adivinan en 5 segundos!`,
+          ],
+          [
+            "Cuéntanos",
+            "#4f8ff0",
+            (e) =>
+              `Abraza el peluche de ${e.n} y cuenta una vez que sentiste esta emoción.`,
+          ],
+          [
+            "Mi cuerpo",
+            "#1fb5ad",
+            (e) => `Muestra con tu cuerpo: “${rnd(e.cuerpo)}”.`,
+          ],
+          ["Estrategia", "#9a6be6", (e) => `${e.act[0]}: ${e.act[1]}`],
+          [
+            "¿Qué hago?",
+            "#ff8a2a",
+            (e) =>
+              `Di dos cosas que puedes hacer cuando sientes ${e.n.toLowerCase()}. Pista: ${e.hacer[0].toLowerCase()}…`,
+          ],
+          [
+            "Frase mágica",
+            "#f06aa8",
+            (e) => `Levanta el peluche y repitan todos juntos: “${e.frase}”`,
+          ],
+        ];
+        function wheelSVG() {
+          const n = E.length,
+            a = 360 / n;
+          let s = "";
+          E.forEach((e, i) => {
+            const a0 = ((i * a - 90) * Math.PI) / 180,
+              a1 = (((i + 1) * a - 90) * Math.PI) / 180,
+              R = 100;
+            const x0 = 100 + R * Math.cos(a0),
+              y0 = 100 + R * Math.sin(a0),
+              x1 = 100 + R * Math.cos(a1),
+              y1 = 100 + R * Math.sin(a1);
+            const mid = i * a + a / 2;
+            s += `<path d="M100 100L${x0.toFixed(2)} ${y0.toFixed(2)}A${R} ${R} 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)}Z" fill="${e.c}" stroke="#fff" stroke-width="1.5"/>
+    <text transform="rotate(${mid} 100 100) translate(100 14) rotate(90)" font-family="Baloo 2,Nunito" font-weight="800" font-size="${e.n.length > 9 ? 8 : 10}" fill="#fff" text-anchor="start" dominant-baseline="middle" style="paint-order:stroke" stroke="${e.d}" stroke-width="2">${e.n}</text>`;
+          });
+          return `<svg class="w" id="wsvg" viewBox="0 0 200 200"><circle cx="100" cy="100" r="100" fill="#fff"/>${s}</svg>`;
+        }
+        function ruleta() {
+          board.innerHTML = `<p class="how">${turnTxt()}Gira la ruleta. Busca el peluche que salió y cumple el reto. Si lo logran, ¡estrellas para el equipo!</p>
+  <div class="wheelbox"><div class="wheel"><svg class="pin" viewBox="0 0 34 44"><path d="M17 42L3 10a14 14 0 1 1 28 0z" fill="#2b1f4f"/><circle cx="17" cy="14" r="6" fill="#fff"/></svg>${wheelSVG()}<button class="hub" id="spin">¡Girar!</button></div>
+  <div id="reto"><div class="reto"><h3>¿Listos?</h3><p>Pongan los 10 peluches en el centro, en círculo. Toca “¡Girar!” para empezar.</p></div></div></div>`;
+          const w = document.getElementById("wsvg");
+          w.style.transform = `rotate(${rot}deg)`;
+          document.getElementById("spin").onclick = spin;
+        }
+        function spin() {
+          if (spinning) return;
+          spinning = true;
+          const i = Math.floor(Math.random() * E.length),
+            a = 360 / E.length;
+          const target = 360 - (i * a + a / 2) + (Math.random() * 16 - 8);
+          rot = rot - (rot % 360) + 360 * 8 + target;
+          const w = document.getElementById("wsvg");
+          w.style.transform = `rotate(${rot}deg)`;
+          const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+          setTimeout(
+            () => {
+              spinning = false;
+              showReto(E[i]);
+            },
+            reduce ? 50 : 1800,
+          );
+        }
+        function showReto(e) {
+          const r = rnd(RETOS);
+          const txt = r[2](e);
+          document.getElementById("reto").innerHTML =
+            `<div class="reto" style="background:color-mix(in srgb,${e.c} 20%,var(--card))">
+  <div style="display:flex;gap:12px;align-items:center">${pom(e, 80)}<div><span class="tag" style="background:${r[1]}">${r[0]}</span><h3 style="color:${e.d}">${e.n}</h3></div></div>
+  <p>${txt}</p>
+  <div class="row"><button class="btn alt" id="rd">${spk} Leer</button><button class="btn" id="ok">¡Lo logramos! +2</button><button class="btn alt" id="no">Pasar turno</button></div></div>`;
+          say(`${e.n}. ${txt}`);
+          document.getElementById("rd").onclick = () => say(`${e.n}. ${txt}`);
+          document.getElementById("ok").onclick = () => {
+            award(2);
+            nextTurn();
+            document.getElementById("ok").disabled = true;
+            document.getElementById("no").disabled = true;
+          };
+          document.getElementById("no").onclick = () => {
+            nextTurn();
+            document.getElementById("ok").disabled = true;
+            document.getElementById("no").disabled = true;
+          };
+        }
+
+        /* ---------- Modo 4: tarjetas ---------- */
+        function tarjetas(sel) {
+          board.innerHTML = `<p class="how">Toca un peluche para ver su tarjeta: qué es, qué pasa en el cuerpo y la mente, y qué puedo hacer.</p>
+  <div class="cards">${E.map((e) => `<button class="pom" data-id="${e.id}" aria-label="${e.n}">${pom(e, 82)}<span>${e.n}</span></button>`).join("")}</div><div id="ficha"></div>`;
+          board
+            .querySelectorAll(".pom")
+            .forEach((b) => (b.onclick = () => ficha(byId[b.dataset.id])));
+          ficha(sel || E[0]);
+        }
+        function ficha(e) {
+          board
+            .querySelectorAll(".cards .pom")
+            .forEach((b) => b.classList.toggle("good", b.dataset.id === e.id));
+          const li = (a) => a.map((t) => `<li>${t}</li>`).join("");
+          document.getElementById("ficha").innerHTML =
+            `<div class="ficha" style="background:color-mix(in srgb,${e.c} 22%,var(--bg))">
+  <header>${pom(e, 90)}<div><h2 style="color:${e.d}">${e.n}</h2><button class="btn alt" id="rf" style="margin-top:8px">${spk} Escuchar</button></div></header>
+  <div class="secs">
+   <div class="sec full"><h4>¿Qué es?</h4>${e.que}</div>
+   <div class="sec"><h4>¿Qué pasa en mi cuerpo?</h4><ul>${li(e.cuerpo)}</ul></div>
+   <div class="sec"><h4>¿Qué pasa en mi mente?</h4><ul>${li(e.mente)}</ul></div>
+   <div class="sec full"><h4>¿Cómo transitarla?</h4><ol>${li(e.transitar)}</ol></div>
+   <div class="sec"><h4>¿Qué puedo hacer?</h4><ul>${li(e.hacer)}</ul></div>
+   <div class="sec"><h4>Actividad: ${e.act[0]}</h4>${e.act[1]}</div>
+   <div class="sec full quote" style="color:${e.d}">“${e.frase}”</div>
+  </div></div>`;
+          document.getElementById("rf").onclick = () =>
+            say(`${e.n}. ${e.que} ${e.frase}`);
+        }
+
+        /* ---------- Gatico fijo e interactivo ---------- */
+        const kitty = document.getElementById("kitty-avatar");
+        const kittyHead = kitty.querySelector(".kitty-head");
+        const kittyEyes = kitty.querySelectorAll(".kitty-eye");
+        function seguirPunto(x, y) {
+          const head = kittyHead.getBoundingClientRect();
+          const dx = x - (head.left + head.width / 2);
+          const dy = y - (head.top + head.height / 2);
+          const distance = Math.hypot(dx, dy) || 1;
+          const pupilX = (dx / distance) * 3;
+          const pupilY = (dy / distance) * 3;
+          kittyEyes.forEach((eye) => {
+            eye.style.setProperty("--pupil-x", `${pupilX}px`);
+            eye.style.setProperty("--pupil-y", `${pupilY}px`);
+          });
+        }
+        window.addEventListener("pointermove", (event) => {
+          seguirPunto(event.clientX, event.clientY);
+        });
+        window.addEventListener("touchmove", (event) => {
+          const touch = event.touches[0];
+          if (touch) seguirPunto(touch.clientX, touch.clientY);
+        }, { passive: true });
+        function kittyBlink() {
+          kitty.classList.add("blink");
+          setTimeout(() => kitty.classList.remove("blink"), 180);
+          setTimeout(kittyBlink, 2800 + Math.random() * 3200);
+        }
+        setTimeout(kittyBlink, 1800);
+        let lastTouchTime = 0;
+        function activarMichi() {
+          kitty.classList.add("petted", "show-bubble");
+          setTimeout(() => kitty.classList.remove("petted", "show-bubble"), 1600);
+        }
+        kitty.onclick = activarMichi;
+        kitty.addEventListener("touchstart", () => {
+          const now = Date.now();
+          if (now - lastTouchTime < 400) activarMichi();
+          lastTouchTime = now;
+        }, { passive: true });
+
+        /* ---------- navegación ---------- */
+        const MODES = { pistas, situ, ruleta, tarjetas };
+        const tabs = document.querySelectorAll("#tabs button");
+        function go(m) {
+          tabs.forEach((t) =>
+            t.setAttribute("aria-selected", t.dataset.m === m),
+          );
+          try {
+            speechSynthesis.cancel();
+          } catch (e) {}
+          MODES[m]();
+        }
+        tabs.forEach((t) => (t.onclick = () => go(t.dataset.m)));
+        drawScore();
+        go("pistas");
+      }
+    </script>
+  </body>
+</html>
